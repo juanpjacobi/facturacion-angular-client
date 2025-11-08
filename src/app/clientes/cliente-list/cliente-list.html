@@ -1,0 +1,148 @@
+<!-- src/app/clientes/cliente-list/cliente-list.html -->
+<div class="container mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800 mb-2">Clientes</h1>
+
+      <!-- Checkbox para mostrar inactivos -->
+      <label class="flex items-center cursor-pointer">
+        <input
+          type="checkbox"
+          [checked]="includeInactivos()"
+          (change)="toggleIncludeInactivos()"
+          class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2">
+        <span class="ml-2 text-sm text-gray-600">Mostrar clientes inactivos</span>
+      </label>
+    </div>
+
+    <a
+      routerLink="/clientes/nuevo"
+      class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+      + Nuevo Cliente
+    </a>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="text-center py-8">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-2 text-gray-600">Cargando clientes...</p>
+    </div>
+  }
+
+  <!-- Tabla de Clientes -->
+  @if (!loading() && clientes().length > 0) {
+    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Razón Social
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              CUIT/DNI
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Email
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Teléfono
+            </th>
+            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Estado
+            </th>
+            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          @for (cliente of clientes(); track cliente.id_cliente) {
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <div class="text-sm font-medium text-gray-900">{{ cliente.razon_social }}</div>
+                @if (cliente.nombre_fantasia) {
+                  <div class="text-xs text-gray-500">{{ cliente.nombre_fantasia }}</div>
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-500">{{ cliente.identificador_fiscal }}</div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="text-sm text-gray-500">{{ cliente.email || '-' }}</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-500">{{ cliente.telefono || '-' }}</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                @if (cliente.activo !== false) {
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    Activo
+                  </span>
+                } @else {
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                    Inactivo
+                  </span>
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <a
+                  [routerLink]="['/clientes', cliente.id_cliente, 'editar']"
+                  class="text-blue-600 hover:text-blue-900 mr-3">
+                  Editar
+                </a>
+
+                @if (cliente.activo !== false) {
+                  <button
+                    (click)="toggleActivoCliente(cliente.id_cliente, cliente.activo)"
+                    class="text-orange-600 hover:text-orange-900 mr-3">
+                    Desactivar
+                  </button>
+                } @else {
+                  <button
+                    (click)="toggleActivoCliente(cliente.id_cliente, cliente.activo)"
+                    class="text-green-600 hover:text-green-900 mr-3">
+                    Activar
+                  </button>
+                }
+
+                <button
+                  (click)="eliminarCliente(cliente.id_cliente)"
+                  class="text-red-600 hover:text-red-900"
+                  title="Eliminar permanentemente">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading() && clientes().length === 0) {
+    <div class="text-center py-12 bg-white rounded-lg shadow">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No hay clientes</h3>
+      <p class="mt-1 text-sm text-gray-500">Comienza creando un nuevo cliente.</p>
+      <div class="mt-6">
+        <a
+          routerLink="/clientes/nuevo"
+          class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+          + Nuevo Cliente
+        </a>
+      </div>
+    </div>
+  }
+</div>
